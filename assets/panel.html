@@ -1,0 +1,412 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numera Emoji Mapper — Curate</title>
+<link rel="icon" type="image/png" href="/static/logo-128.png?v=__ICON_VER__">
+<style>
+/* No webfont import: this panel runs offline on localhost, and an @import to
+   fonts.googleapis.com blocks first paint until it times out. */
+:root{
+  color-scheme:dark;
+  --bg:#070b12; --panel:#0e141f; --panel2:#131b29; --line:#233042; --line2:#33455e;
+  --txt:#ecf2f9; --muted:#9eb3ca; --neon:#22d3ee; --neon2:#38bdf8; --bad:#f43f5e;
+}
+*{box-sizing:border-box}
+.skip-link{position:fixed;left:12px;top:-80px;z-index:20;background:var(--neon);
+  color:#021016;font-weight:700;padding:10px 14px;border-radius:10px;text-decoration:none}
+.skip-link:focus-visible{top:12px;outline:2px solid #fff;outline-offset:2px}
+main:focus{outline:none}
+body{margin:0;background:var(--bg);
+  color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Reserve title and Save widths; opaque header avoids per-frame backdrop blur. */
+header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  position:sticky;top:0;z-index:5;
+  background:#0a101b;border-bottom:1px solid var(--line);
+  padding:10px 18px;gap:10px 12px;align-items:center}
+.brand{border-radius:8px;flex:none}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+h1 .dot{color:var(--neon)}
+.status{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;
+  color:var(--muted);font-size:13px;margin-top:0;font-variant-numeric:tabular-nums;
+  padding-top:4px;border-top:1px solid #162030}
+.count b{color:var(--txt);font-weight:700}
+#playingCount{color:#4ade80}
+.drag-target{color:var(--neon);font-weight:600}
+.hleft{display:flex;align-items:center;gap:10px;min-width:0}
+.hright{display:flex;justify-content:flex-end}
+.hint{color:var(--muted)}
+.warn{color:#fbbf24;font-weight:600}
+@media (max-width:1500px){ .hint{display:none} }
+.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.actions .sep{width:1px;height:20px;background:var(--line2);margin:0 3px}
+.actions button{color:var(--btn);border-color:var(--btnLine);background:#101826}
+.actions button:hover{border-color:var(--btn);background:#152033;box-shadow:none}
+#undo,#redo,#resetAll,#importDraft{--btn:#cbd5e1;--btnLine:#3a4657}
+#all       {--btn:#4ade80;--btnLine:#1d5133}
+#none      {--btn:#fb7185;--btnLine:#5c2330}
+#inv       {--btn:#fbbf24;--btnLine:#5a4415}
+#bg        {--btn:#38bdf8;--btnLine:#1c4257}
+/* The three zoom controls share one accent: they are one control in three
+   parts, and the middle one doubles as the readout. */
+#zoomOut,#zoomIn,#zoomReset{--btn:#a5b4fc;--btnLine:#3b3f7a;min-width:44px;padding:9px 10px}
+#zoomReset{font-variant-numeric:tabular-nums;min-width:64px}
+/* A switch, not a label that happens to say On. The pill on the left is the
+   state: green when animations run, red when they are frozen. */
+#anim,#animHover,#animAll,#videoReal{--btn:#34ebc6;--btnLine:#14584c;display:flex;align-items:center;gap:8px}
+#animHover{min-height:44px}
+.switch .knob{width:26px;height:14px;border-radius:8px;flex:none;position:relative;
+  background:#3a4657;transition:background .18s}
+.switch .knob::after{content:"";position:absolute;top:2px;left:2px;width:10px;
+  height:10px;border-radius:50%;background:#0b1422;transition:transform .18s}
+.switch[aria-pressed="true"]  .knob{background:#22c55e}
+.switch[aria-pressed="true"]  .knob::after{transform:translateX(12px)}
+.switch[aria-pressed="false"] .knob{background:#f43f5e}
+#selmode{--btn:#f0abfc;--btnLine:#6b2d72;display:flex;align-items:center;gap:8px}
+#toHold{--btn:#fb923c;--btnLine:#8a3c12;background:#1c120a}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line);box-shadow:none}
+button:disabled:hover{border-color:var(--line);box-shadow:none}
+/* Explicit line-height: the undo/redo arrow glyphs have a taller line box
+   than plain text, which made those two buttons 42px against everything
+   else's 40px and knocked the row out of alignment. */
+button{font:inherit;font-size:13px;line-height:1.25;cursor:pointer;border-radius:8px;border:1px solid var(--line2);
+  background:#101826;color:var(--txt);padding:8px 12px;transition:border-color .15s ease,background-color .15s ease}
+button:hover{border-color:var(--neon2);background:#152033}
+button.primary{background:#0891b2;border-color:#22d3ee;
+  color:#021016;font-weight:700;text-shadow:none}
+button.primary:hover{background:#22d3ee;box-shadow:none}
+/* Unsaved selection edits. The button is the honest place for it: selection
+   persists only when Save is pressed, so "there is something to press it for"
+   belongs on the control, not in the failure banner. */
+button.primary.dirty::after{content:" \2022";color:#ffd166}
+button.primary.dirty{box-shadow:0 0 0 2px #ffd16655}
+button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
+/* Sits between zoomOut/zoomIn and has to read as one of them, not as a form
+   field that wandered into a toolbar. */
+#zoomReset{font:inherit;line-height:1.25;text-align:center;width:4.4em;
+  border-radius:10px;border:1px solid var(--line);background:#0e1626;color:var(--txt);
+  padding:9px 6px;transition:all .18s ease}
+#zoomReset:hover{border-color:var(--neon)}
+#zoomReset:focus-visible{outline:2px solid var(--neon2);outline-offset:2px;border-color:var(--neon2)}
+
+/* ---- The grid is VIRTUAL. -------------------------------------------------
+   Only the rows near the viewport exist as DOM; two spacers hold the height of
+   everything above and below. The numbers the layout depends on -- column
+   count, row height, gap -- are computed in panel-grid.js and handed down as
+   these variables, so JavaScript can predict every row's offset exactly and
+   the page never has to measure a card. Every card is the same fixed height
+   for the same reason: a row whose height depends on its longest label cannot
+   be positioned without rendering it first. */
+#grid{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));
+  gap:var(--gap,14px);padding:18px 20px 80px}
+.spacer{grid-column:1/-1;height:0}
+/* Cards carried by a drag must stay in the document even when their row has
+   scrolled out of the window: the browser delivers dragend to the SOURCE node,
+   and a source that was removed mid-drag leaves the gesture stuck forever. */
+#park{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden}
+/* Everything inside a card is sized in em off this one font-size, so the zoom
+   factor scales the whole tile -- thumbnail, badges, label -- as one unit. */
+.card{position:relative;border:2px solid var(--line);border-radius:1.17em;background:var(--panel);
+  font-size:calc(12px*var(--z,1));height:var(--cardH,270px);min-width:0;overflow:hidden;
+  padding:1em .83em .83em;text-align:center;cursor:grab;user-select:none;
+  transition:border-color .18s,box-shadow .18s,opacity .18s,transform .05s;
+  contain: layout style paint;}
+.card:hover{border-color:var(--neon2)}
+.thumb:focus-visible{outline:2px solid var(--neon2);outline-offset:-2px}
+.card:active{transform:scale(.985)}
+/* One accent per format. Set as variables so the border, the glow, the badge
+   and the tick all follow from a single value per format instead of four rules
+   that can drift apart. Chosen to stay apart on this dark background AND from
+   the two colours already in use: amber is the brand logo, pink is the
+   drag-over target. */
+.card.fmt-static  {--fmt:#22d3ee;--fmtRing:#22d3ee66;--fmtGlow:#22d3ee2e;
+                   --fmtInk:#9fe8f5;--fmtBg:#06121b;--fmtLine:#1c3a44}
+/* Light violet, not the #a78bfa violet it started as: that one sat too close
+   to the dark background to read as a frame. Lightening it keeps the colour the
+   owner wanted and gives the outline something to contrast against. */
+.card.fmt-animated{--fmt:#c4b5fd;--fmtRing:#c4b5fd66;--fmtGlow:#c4b5fd2e;
+                   --fmtInk:#ede9fe;--fmtBg:#140f28;--fmtLine:#4c3f7a}
+.card.fmt-video   {--fmt:#34d399;--fmtRing:#34d39966;--fmtGlow:#34d3992e;
+                   --fmtInk:#a7f3d0;--fmtBg:#04170f;--fmtLine:#1b4a38}
+/* One border colour for every card. Per-format borders turned the whole grid
+   into stripes on a dark background; the badge is where the format belongs.
+   No blurred glow either: a 16px shadow on every card is the most expensive
+   thing the browser paints here, and it bought nothing but noise. */
+.card.on{border-color:#22c55e;box-shadow:inset 0 0 0 1px #22c55e55}
+.card.off{opacity:.42;filter:grayscale(.9)}
+/* Inner frame = the FORMAT. Outer frame (the card) = whether it is selected.
+   Two questions, two frames -- one frame carrying both was the complaint. */
+.thumb{width:9em;height:9em;margin:.25em auto .33em;border-radius:.83em;display:flex;
+  align-items:center;justify-content:center;overflow:hidden;
+  outline:.17em solid var(--fmt,#2b6f7d);outline-offset:.17em;
+  box-shadow:inset 0 0 0 1px #00000026}
+/* Backdrops so black / hollow / faint emoji are all visible. Default = checker.
+   Dark-friendly mid-slate checker: light enough to reveal black/hollow emoji,
+   dark enough to reveal faint/white emoji, while matching the dark panel. */
+/* One gradient layer, the same pixels as the four it replaced: measured, the
+   four-layer checkerboard cost ~35 % on frame p95 while scrolling at 40 %. */
+body.bg-checker .thumb{background:#828c9a repeating-conic-gradient(#464e5a 0 25%,#828c9a 0 50%) 0 0/16px 16px}
+body.bg-light .thumb{background:#f4f6f9}
+body.bg-dark  .thumb{background:#0a0e16}
+body.bg-gray  .thumb{background:#808a96}
+.thumb img,.thumb video{width:8.67em;height:8.67em;object-fit:contain;display:block}
+/* The holding tray: a full-width row inside the sticky header (same trick as
+   .status below), so it is reachable while dragging from anywhere in a
+   1000-card scroll without any extra sticky/offset math of its own. */
+#holding{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:2px;
+  padding:6px 10px;border:1.5px dashed #3a4a5c;border-radius:10px;
+  background:#0a0f1a;min-height:2.7em;overflow-x:auto}
+#holding.drop{border-color:var(--neon2);background:#0d1a26;box-shadow:0 0 0 1px #22d3ee33 inset}
+#holding .htitle{flex:none;color:var(--muted);font-size:12px;white-space:nowrap;
+  padding-right:10px;border-right:1px solid var(--line)}
+#holding .hcards{display:flex;gap:6px;flex-wrap:nowrap}
+#holding .hspacer{flex:none;height:1px}
+#holding .hempty{color:var(--muted);font-size:12px;font-style:italic}
+.hcard{flex:none;position:relative;width:64px;border-radius:.5em;cursor:grab;
+  border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.hcard:hover{border-color:var(--neon2)}
+.hcard img,.hcard video{width:100%;height:42px;object-fit:contain;display:block}
+.hcard button{width:100%;padding:3px 2px;border-radius:0;font-size:11px}
+#holdCount{font-variant-numeric:tabular-nums}
+.hcard:focus-visible,#holding button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
+#unholdAll{flex:none;font-size:12px;padding:6px 8px}
+body:not(.selmode) #toHold{display:none}
+/* Two centred rows above the emoji: the position first, then what it is.
+   The tick keeps the corner so it never pushes either off centre. */
+.hdr{display:flex;flex-direction:column;align-items:center;gap:.25em;
+  margin:0 0 .67em;position:relative}
+.badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:.83em;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--fmtInk,#9fd);
+  background:var(--fmtBg,#06121b);border:1px solid var(--fmtLine,#1c3a44);
+  border-radius:.6em;padding:.2em .5em}
+/* The card being carried stays translucent at wherever the drag has moved it
+   to so far, so what you see IS where it lands. */
+.card.drag{opacity:.35;cursor:grabbing;outline:2px dashed var(--neon2);outline-offset:-4px}
+/* A pack boundary. Deliberately NOT .card: the drop handler resolves its
+   target with closest('.card'), so a separator that matched would swallow a
+   drop and silently do nothing. Spans the whole grid row so the split reads as
+   a rule across the page rather than one more tile in the flow. Its height is
+   fixed too, for the same reason a card's is. */
+.packsep{grid-column:1/-1;height:var(--sepH,40px);display:flex;align-items:center;gap:.85em;
+         font-size:calc(13px*var(--z,1));color:#fbbf24;font-weight:600;
+         border-bottom:1px solid #5a441566;padding-bottom:2px}
+.packsep::after{content:"";flex:1;height:1px;background:#5a4415}
+.packsep img{width:2.4em;height:2.4em;border-radius:.6em;background:#1a1508;
+             padding:2px;border:1px solid #5a4415}
+.packsep .n{opacity:.88;font-weight:500;font-variant-numeric:tabular-nums}
+.packsep.full .n{color:#fb7185;opacity:1}
+.packsep.over .n{color:#f43f5e;opacity:1;font-weight:700}
+/* The logo has no format, but it still gets an inner frame -- amber, to
+   match its badge, so the two frames mean the same thing on every card. */
+.card.logo{cursor:default;border-color:#6b5316;--fmt:#fbbf24}
+.card.logo:hover{border-color:#fbbf24}
+.card.logo .badge{color:#fbbf24;border-color:#5a4415;background:#1a1508}
+.card.logo .lbl{color:#fbbf24}
+/* The whole card toggles, but the tick is what reads as the switch -- and the
+   card is cursor:grab because it is also the drag handle, which the tick would
+   otherwise inherit and offer a hand for a click. */
+.tick{position:absolute;top:0;right:0;width:1.7em;height:1.7em;border-radius:.54em;
+  display:flex;align-items:center;justify-content:center;font-size:1.08em;font-weight:800;
+  border:1px solid var(--line);background:#0b1422;color:#06202a;cursor:pointer}
+.tick:hover{filter:brightness(1.25)}
+/* The pick mark is a SECOND control, deliberately not the tick: the tick says
+   "publish this", the pick says "move this with the others". Conflating them
+   would make arranging silently change what ships. */
+.pick{position:absolute;top:0;left:0;width:1.7em;height:1.7em;border-radius:.54em;
+  display:none;align-items:center;justify-content:center;font-size:1.08em;font-weight:800;
+  border:1.5px solid var(--muted);background:#0b1422;color:var(--muted);cursor:pointer;
+  touch-action:none}
+.pick:hover{border-color:var(--neon2);color:var(--neon2)}
+body.selmode .pick{display:flex}
+body.selmode .tick{display:none}
+body.selmode .card{cursor:default}
+.card.picked .pick{background:#f0abfc;border-color:#f0abfc;color:#3b0a45}
+/* A selection you can find without hunting for it. The flat inset outline read
+   as one more dark line among four format accents, and the owner could not tell
+   a picked card from an unpicked one across the grid. Two layers, both inside
+   the card because it clips: `::before` is a rotating conic gradient twice the
+   card's size (a square only its own size would sweep its corners out of view
+   and leave gaps), `::after` is the card's own colour laid back over the middle
+   so only a 2px band of the gradient shows. The ROTATION is a transform, which
+   the compositor animates without repainting -- this grid exists because a
+   repaint cost 14-17 ms per pointer move, and `conic-gradient(from var(--angle))`
+   would repaint every selected card every frame to look identical. */
+.card.picked,.hcard.picked{border-color:#f0abfc}
+.card.picked::before,.hcard.picked::before{content:"";position:absolute;inset:-50%;
+  z-index:-2;pointer-events:none;animation:pickspin 1.8s linear infinite;
+  background:conic-gradient(#f0abfc,#fff,#67e8f9,#f0abfc,#fff,#67e8f9,#f0abfc)}
+/* Lit all the way round, with the white points doing the travelling: a ring
+   that is mostly transparent only lights one corner at a time, and at a 140px
+   card that reads as a flicker rather than as motion. */
+.card.picked::after,.hcard.picked::after{content:"";position:absolute;
+  z-index:-1;pointer-events:none;border-radius:inherit;background:var(--panel)}
+/* In em, so the band keeps its weight at every zoom -- a 3px ring on a card
+   scaled to 220% is a hairline. The tray does not zoom, so it stays in px. */
+.card.picked::after{inset:.25em}
+.hcard.picked::after{inset:2px}
+@keyframes pickspin{to{transform:rotate(1turn)}}
+/* Paused while the page moves: a spinning gradient repaints every frame of a scroll or drag. */
+body.moving .card.picked::before,body.moving .hcard.picked::before{animation-play-state:paused}
+/* The tray joins selection mode, so a held emoji is pickable too. These
+   override the box above and belong after it -- a `.pick{` rule placed
+   EARLIER also becomes the first one a source-text probe reads. */
+.hcard .pick{width:1.3em;height:1.3em;font-size:.95em;border-radius:.4em}
+.hcard.picked .pick{background:#f0abfc;border-color:#f0abfc;color:#3b0a45}
+/* The check appears ONLY when picked. It used to be written into the element,
+   so both states rendered the same glyph and only the colour changed: an
+   unselected box looked checked, and the difference between two states was
+   carried by colour alone. Presence of the glyph is the signal now, and the
+   card's pink outline is the second, non-colour cue. The empty box keeps its
+   border and its opaque fill because it sits over arbitrary artwork. */
+.card.picked .pick::after,.hcard.picked .pick::after{content:"✓"}
+.card.on .tick{background:#22c55e;border-color:#22c55e;color:#04220f}
+.card.off .tick{background:#1a2230;color:var(--bad);border-color:#3a2330}
+.glyph{font-size:1.67em;line-height:1.1;margin:.3em 0 0;user-select:text}
+/* Two lines at most, then an ellipsis: a card's height is fixed, so a label
+   cannot be allowed to decide it. The full text is still in the title. */
+.lbl{margin-top:.5em;font-size:1em;color:var(--txt);word-break:break-word;line-height:1.3;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sub{font-size:.83em;color:var(--muted);margin-top:.2em;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.pos{font-size:.92em;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--neon2);background:#08131f;border:1px solid #1c3a44;
+  border-radius:.55em;padding:.18em .55em;min-width:2.2em;text-align:center;pointer-events:none}
+.card.off .pos{color:var(--muted)}
+.lbl.copyable{cursor:pointer;text-decoration:underline dotted var(--muted);text-underline-offset:2px}
+.lbl.copyable:hover{color:var(--neon)}
+/* Zoomed far out, the text under a thumbnail is unreadable anyway; dropping it
+   lets the rows pack tighter, which is what zooming out is for. */
+body.compact .glyph,body.compact .lbl,body.compact .sub{display:none}
+/* `top` is set from the header's real height by measure(): the header is two
+   rows now and can wrap, so a fixed offset would slide the banner under it. */
+#alert{position:sticky;top:60px;z-index:6;display:none;margin:0;padding:12px 20px;
+  background:#3b0d16;border-bottom:1px solid #7f1d33;color:#ffd7de;font-size:14px;
+  align-items:center;gap:12px}
+#alert.show{display:flex;flex-wrap:wrap}
+/* The focus ring marks the card that receives keyboard commands. */
+.card:focus-visible,.hcard:focus-visible,#filterSearch:focus-visible,#filters button:focus-visible,#holding button:focus-visible{outline:2px solid var(--neon2);outline-offset:2px}
+#filters{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+@media (max-width:700px){
+  header{position:static;grid-template-columns:minmax(0,1fr) auto;padding:10px}
+  header .actions{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+  header .actions button,#save,#unholdAll{min-height:44px;min-width:44px}
+  .hright{grid-column:2;grid-row:1}
+  h1{white-space:normal}
+}
+#filters input{font:inherit;color:var(--txt);background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:8px;min-height:44px;min-width:0;max-width:100%}
+#filters button{min-height:44px;min-width:44px}
+#filters [role=group]{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+#filters button[aria-pressed=true]{border-color:var(--neon2);text-decoration:underline}
+#filterReorder{color:var(--txt);border-left:2px solid var(--neon2);padding-left:6px}
+#filterEmpty{padding:0 20px}
+#alert b{color:#ff8fa3}
+#alert button{background:#7f1d33;border-color:#a3213f;color:#ffe4ea}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(40px);
+  background:#0c1622;border:1px solid var(--neon);color:var(--txt);padding:10px 16px;
+  border-radius:12px;box-shadow:0 0 22px #22d3ee44;opacity:0;transition:all .25s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Transitions AND the selection ring: the rule above covers `transition` only,
+   and a ring that travels forever is exactly what this preference is about. It
+   stays bright and present, it just stops moving. */
+@media (prefers-reduced-motion:reduce){*{transition:none!important}
+  .card.picked::before,.hcard.picked::before{animation:none}}
+</style></head>
+<body class="bg-checker">
+<a class="skip-link" href="#main">Skip to emoji grid</a>
+<header>
+  <div class="hleft">
+    <img class="brand" src="/static/logo-128.png?v=__ICON_VER__" alt="" width="30" height="30">
+    <h1>Numera Emoji Mapper <span class="dot" aria-hidden="true">●</span> Curate</h1>
+  </div>
+  <div class="actions">
+    <button type="button" id="undo" aria-keyshortcuts="Control+z" title="Undo the last reorder or selection change (Ctrl+Z)" disabled>&#8630; Undo (Ctrl+Z)</button>
+    <button type="button" id="redo" aria-keyshortcuts="Control+y Control+Shift+z" title="Redo (Ctrl+Y or Ctrl+Shift+Z)" disabled>Redo (Ctrl+Y) &#8631;</button>
+    <button type="button" id="resetAll" title="Restore order, holds, selection and view settings from the last successful Save">Reset all</button>
+    <button type="button" id="importDraft" title="Load an exported draft back into the grid. Nothing is saved until you press Save.">Import draft</button>
+    <input id="draftFile" type="file" accept="application/json,.json" hidden>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="top" title="Jump to the first card">&#8593; Top</button>
+    <button type="button" id="bot" title="Jump to the last card">&#8595; Bottom</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="zoomOut" aria-label="Zoom out" aria-keyshortcuts="Control+-" title="Zoom out: smaller cards, more emoji per screen (Ctrl+wheel down, Ctrl+minus)">&#8722; (Ctrl+-)</button>
+    <input id="zoomReset" aria-label="Zoom percentage" aria-keyshortcuts="Control+0" type="text" inputmode="numeric" value="100%" autocomplete="off"
+           title="Type a zoom percentage and press Enter. Double-click resets to 100% (Ctrl+0).">
+    <button type="button" id="zoomIn" aria-label="Zoom in" aria-keyshortcuts="Control+=" title="Zoom in: bigger cards (Ctrl+wheel up, Ctrl+plus)">+ (Ctrl++)</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="all">Select all</button>
+    <button type="button" id="none">Deselect all</button>
+    <button type="button" id="inv">Invert</button>
+    <button type="button" id="bg" title="Switch preview backdrop so black / hollow / faint emoji are visible">Backdrop: Checker</button>
+    <button type="button" id="anim" class="switch" aria-pressed="true" title="Freeze every animation on their first frame. The lightest the panel gets -- nothing is decoding."><span class="knob" aria-hidden="true"></span><span id="animLabel">Animation: On</span></button>
+    <button type="button" id="animHover" class="switch" aria-pressed="false" title="Keep every card still until you hover or focus it. Lightest interactive mode for sorting."><span class="knob" aria-hidden="true"></span><span id="animHoverLabel">Hover only: Off</span></button>
+    <button type="button" id="animAll" class="switch" aria-pressed="true" title="Animate every visible card. Turn off to cap playback at the 24 nearest the centre."><span class="knob" aria-hidden="true"></span><span id="animAllLabel">All visible: On</span></button>
+    <button type="button" id="videoReal" class="switch" aria-pressed="false" title="Play the original video files instead of light previews. Heavier."><span class="knob" aria-hidden="true"></span><span id="videoRealLabel">Real video: Off</span></button>
+    <button type="button" id="selmode" class="switch" aria-pressed="false" title="Pick several emoji and move them together. Drag from a pick box to select a run; drag a picked card to carry the whole set."><span class="knob" aria-hidden="true"></span><span id="selLabel">Selection: Off</span></button>
+    <button type="button" id="toHold" aria-keyshortcuts="h" title="Move every picked emoji to the holding area (excluded from the next publish, kept for later; H on a focused card)">&#8594; Hold (H)</button>
+  </div>
+  <div class="hright"><button type="button" id="save" class="primary">Save selection</button></div>
+  <div class="status count"><b id="selCount">0</b>&nbsp;/ <span id="totCount">0</span> selected
+    <span>· Playing: <b id="playingCount">0</b></span>
+    <span class="hint">· click = toggle · drag = reorder · click id = copy · Ctrl+wheel = zoom</span>
+    <span id="hiddenNote" class="hint"></span>
+    <span id="staleNote" class="warn"></span>
+    <span id="capWarn" class="warn" style="display:none"></span>
+    <span id="dragTarget" class="drag-target" aria-live="polite" hidden></span>
+  </div>
+  <div id="filters" role="search" aria-label="Filter catalog emoji">
+    <label for="filterSearch">Search emoji (/)</label>
+    <input id="filterSearch" type="search" autocomplete="off" aria-keyshortcuts="/">
+    <div role="group" aria-label="Format">
+      <button type="button" data-filter="format" value="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="format" value="webp" aria-pressed="false">WEBP</button>
+      <button type="button" data-filter="format" value="tgs" aria-pressed="false">TGS</button>
+      <button type="button" data-filter="format" value="webm" aria-pressed="false">WEBM</button>
+    </div>
+    <div role="group" aria-label="Status">
+      <button type="button" data-filter="status" value="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="status" value="included" aria-pressed="false">Included</button>
+      <button type="button" data-filter="status" value="excluded" aria-pressed="false">Excluded</button>
+      <button type="button" data-filter="status" value="holding" aria-pressed="false">In Holding</button>
+    </div>
+    <span id="filterCount" role="status" aria-live="polite"></span>
+    <span id="filterReorder" hidden>Clear filters to reorder</span>
+    <button id="filterReset" type="button" aria-keyshortcuts="Escape" disabled>Reset filters (Esc)</button>
+  </div>
+  <div id="holding" role="region" aria-label="Holding tray">
+    <span class="htitle">Holding (<b id="holdCount">0</b>) — drag an emoji here to park it; drag a parked one out to place it in a pack</span>
+    <button id="unholdAll" type="button">Unhold all</button>
+    <div class="hcards" id="holdCards"></div>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div id="alert" role="alert" aria-live="assertive"></div>
+<p id="filterEmpty" hidden>No emoji match these filters.</p>
+<div class="grid" id="grid"><div class="spacer" id="padTop"></div><div class="spacer" id="padBot"></div></div>
+</main>
+<div id="park" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="items-data" type="application/json">__ITEMS__</script>
+<script>
+// Catalog labels are attacker-influenced (they come from downloaded packs), so
+// item data is parsed from an inert JSON block and only ever written to the DOM
+// with textContent -- never interpolated into markup. The per-run values the
+// server knows are the only thing this inline block carries; the behaviour
+// lives in the scripts below, versioned by their content so an edited
+// script can never be served stale out of the immutable cache.
+const TOKEN = "__TOKEN__";
+const PREVIEW_TIERS = __PREVIEW_TIERS__;
+const HIDDEN = __HIDDEN__;   // already live in a pack, kept out of the grid
+const STALE = __STALE__;     // UTC time of the view served while the catalog is busy, else ""
+const PER_SET = __PER_SET__;
+</script>
+<script src="/static/panel-grid.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-motion.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-save.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-drag.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-actions.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-holding.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-draft.js?v=__ASSET_VER__"></script>
+<script src="/static/panel-filter.js?v=__ASSET_VER__"></script>
+</body></html>

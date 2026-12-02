@@ -1,0 +1,34 @@
+{
+  "name": "numera-emoji-mapper-worker",
+  "version": "3.8.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint src test oxlint.config.ts oxlint.assets.config.ts",
+    "format": "oxfmt src test oxlint.config.ts oxlint.assets.config.ts",
+    "format:check": "oxfmt --check src test oxlint.config.ts oxlint.assets.config.ts",
+    "typecheck": "tsc --noEmit",
+    "typecheck:workerd": "tsc -p tsconfig.workerd.json --noEmit",
+    "test": "vitest run",
+    "test:workerd": "node --test test/workerd-smoke.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "overrides": {
+    "miniflare": {
+      "sharp": "0.35.6"
+    },
+    "ws": "8.23.1"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.3.0",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "tsrs": "^7.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

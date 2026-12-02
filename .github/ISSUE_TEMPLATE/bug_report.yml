@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a problem with Numera Emoji Mapper
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Never paste real bot tokens or API keys.**
+        Redact any secrets before submitting.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+      placeholder: When I run ..., I get ... but I expected ...
+    validations:
+      required: true
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow
+      options:
+        - General emoji pack (GENERAL_BOT_TOKEN)
+        - Crypto-coin pack (TELEGRAM_BOT_TOKEN)
+        - Collector ingest (fetch-pack / fetch-emoji-ids / add-media)
+        - Curate panel (numera-emoji panel)
+        - Pack roster or archive
+        - Emoji-id bot or Worker
+        - Image conversion only (numera-emoji make-emoji-pngs)
+        - Developer tools (numera-dev)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command run
+      description: The exact command, with secrets redacted.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Full error output (redact tokens).
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: Version (tag or commit)
+      description: "`git describe --tags --always` in the project folder."
+      placeholder: e.g. v3.8.0 or a commit SHA
+    validations:
+      required: true
+  - type: input
+    id: rust
+    attributes:
+      label: Rust version (source builds only)
+      placeholder: Output of rustc --version; leave blank for a prebuilt package
+    validations:
+      required: false
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Windows 11
+    validations:
+      required: true

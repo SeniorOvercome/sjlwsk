@@ -1,0 +1,24 @@
+# Normalize line endings: keep LF in the repository for text files.
+* text=auto eol=lf
+
+# Treat common binary/image formats as binary (no diff/merge mangling).
+*.png binary
+*.webp binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.tgs binary
+*.webm binary
+
+# Data files
+*.csv text
+*.json text
+*.md text
+
+# Pinned third-party renderer; first-party production code is Rust.
+runtime/vendor/** linguist-vendored -whitespace
+
+# Compiled browser bundles generated from strict TypeScript sources in assets/src/*.ts.
+assets/pack-gallery.js linguist-generated=true
+assets/panel-*.js linguist-generated=true

@@ -1,0 +1,212 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# ---------------------------------------------------------------------------
+# Local secret registry (mandatory local-only file)
+# ---------------------------------------------------------------------------
+/secrets.md
+
+# Private AI explanation file (must always remain local-only)
+explain-AI.md
+
+# Local working/reference notes (prompt + edit history, local-only)
+reference.md
+
+# graphify knowledge-graph outputs (generated; contains machine-specific paths)
+graphify-out/
+/.codebase-memory/
+
+# Strictly local-only protected directories/files (any depth)
+.ignoreme
+**/.ignoreme
+
+# AI assistant local config directories (local-only, any depth)
+.kiro/
+.claude/
+.codex/
+**/.kiro/
+**/.claude/
+**/.codex/
+/.cursor/
+/.cline/
+/.agents/
+/CLAUDE.md
+/AGENTS.md
+
+# Portable AI working memory (local-only)
+/.ai/
+
+# Spec Kit's working artifacts, both halves: the infrastructure (scripts,
+# templates, the constitution) and each feature's documents. They are this
+# checkout's scratch -- the chain rebuilds them wherever they are needed -- and
+# the repository ships the tool, not the planning trail behind it.
+/.specify/
+/specs/
+
+# Local working notes: correction orders, advisor plans, repair records. The
+# agent's scratch for this repository, never part of the shipped tool.
+/plans/
+
+# ---------------------------------------------------------------------------
+# Environment / secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+/*/**/secrets.md
+
+# ---------------------------------------------------------------------------
+# Retired interpreter build/cache artifacts (never application inputs)
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+/.cache/
+/.ci-work/
+
+/dist/
+*.whl
+
+# ---------------------------------------------------------------------------
+# Generated images (downloaded/rendered; large, external licenses) and
+# general-pack working directories.
+# ---------------------------------------------------------------------------
+logos/
+build/
+input/
+output/
+# Multi-format collector working data (catalog DB + downloaded/built media)
+collection/
+# Archived collections set aside for later (local-only, downloaded media)
+collection_archive/
+
+# ---------------------------------------------------------------------------
+# Generated run state, plans, audits, caches and resumable progress files
+# ---------------------------------------------------------------------------
+pack_state.json
+state_*.json
+# Pack-family mutation locks (runtime only, one per publishing run).
+/.locks/
+rebuild_state.json
+rebuild_dedup_state.json
+rebuild_dedup_plan.json
+# dated copies of the same runtime state, kept beside it before a repair
+rebuild_dedup_state.*.bak.json
+paprika_matches.json
+pack_audit*.json
+pack_audit*_report.txt
+.svg_skip.txt
+.svg_cur
+
+# Generated, regenerable output (filled inventory)
+currency-emoji-inventory.filled.md
+
+# Remap tool: live-signature cache + pre-fix backup of the id map (regenerable)
+remap_live_cache.json
+ticker_to_id.prebroken.json
+
+# ---------------------------------------------------------------------------
+# Logs / scratch
+# ---------------------------------------------------------------------------
+logs/
+*.log
+*_out.txt
+*.txt.tmp
+kw.txt
+logs_fetch*.txt
+emoji_conv.txt
+emoji_err.txt
+
+# ---------------------------------------------------------------------------
+# OS / editor junk
+# ---------------------------------------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+launch_test.txt
+
+# Playwright MCP test artifacts
+.playwright-mcp/
+*.jpeg
+
+# Local assistant tooling state (never project content).
+/skills-lock.json
+
+# Cloudflare Worker (worker/): installed deps and wrangler's local state.
+node_modules/
+worker/.wrangler/
+.dev.vars
+
+# Rust
+/target/
+**/target/
+/bin/
+/runtime/target/
+/tools/ci/target/
+/tools/test-inventory/target/
+/debug/
+**/*.rs.bk
+*.pdb
+**/mutants.out*/
+rustc-ice-*.txt
+/.cargo/
+**/.cargo/
+/vendor/
+*.profraw
+*.profdata
+lcov.info
+tarpaulin-report.*
+cobertura.xml
+flamegraph.svg
+perf.data
+perf.data.old
+/criterion/
+
+# packs/ is the local catalogue of every published pack -- the id and position of
+# every emoji, plus a self-contained HTML page per pack with the artwork inlined.
+# LOCAL-ONLY by owner decision: it is regenerated from Telegram by
+# `numera-emoji pack-manifest --refresh`, so it is derived data, and a refresh rewrites
+# ~79 MB of pages and thumbnails that would otherwise land in the history.
+/packs/
+
+# The owner's OWN published pack contents. LOCAL-ONLY by owner decision: this
+# repository ships the TOOL that builds emoji packs, not anybody's packs. These
+# name the live custom-emoji ids of a real published family, so they are the
+# owner's data rather than part of the tool, and they are rebuilt from Telegram
+# by `numera-emoji coin-rebuild map`. `coins/keywords.csv` deliberately stays
+# tracked: it is curated input the tool needs, and it carries no emoji ids.
+/coins/ticker_to_id.json
+/coins/ticker_to_id.*.bak.json
+/coins/currency-emoji-inventory.md
+/coins/shared_logo_groups.json
+/coins/unresolved_logos.json
+
+# Local safety copies taken before an irreversible operation (a history
+# rewrite, a migration). They hold the very data the repository must not
+# publish, so they are local-only and never leave this machine.
+/.backups/
+
+# The operator's own assets (their brand logo, BRAND_LOGO_PATH). Per-operator,
+# never shipped: the public repository names no operator.
+/private/
+
+/private/brand-logo.png
+
+# Hook Maker: local/private files (auto-managed)
+/explain-AI.md
+/reference.md
+/.claude/
+/.kiro/
+/.codex/
+/.opencode/
+/graphify-out/
+/.env
+/.env.*
+!/.env.example
+
+!/.env.sample
+!/.env.template
+!/.env.dist

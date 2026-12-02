@@ -1,0 +1,36 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+name = "numera-emoji-mapper-bots"
+main = "src/index.ts"
+compatibility_date = "2026-08-18"
+
+# workers.dev on, preview URLs OFF. Both default to ON, and a preview URL would
+# publish /tg/general, /tg/coin and /publish on a second hostname per deployed
+# version. The secrets still guard them, but an endpoint nothing points at is
+# surface with no upside.
+workers_dev = true
+preview_urls = false
+
+# No [vars]. Everything the Worker reads -- both bot tokens, both webhook
+# secrets, the publish bearer, the admin list AND the channel -- is a secret set
+# with `wrangler secret put`, so none of it appears in this file or in git.
+#
+# The channel is not a credential, but putting it here would publish the owner's
+# channel name in a public repo, and a secret costs nothing extra: both arrive
+# as `env.PACK_LINKS_CHAT_ID` at runtime. Use `numera-worker-admin secrets`
+# from the repository root to push them from .env without printing values.
+
+# Workers Logs keeps every console.log line searchable in the dashboard. It is
+# where the routine lines live now: only warnings, errors and publishes are
+# stored in D1, whose daily allowance is shared by the whole account.
+[observability]
+enabled = true
+
+# Log store. A binding cannot be a secret, and a database_id is useless without
+# account credentials, so this one line is fine in a public file.
+# Each operator has their own: `wrangler d1 create numera-emoji-mapper-logs`
+# prints the id; paste it here (see worker/README.md, first deploy).
+[[d1_databases]]
+binding = "DB"
+database_name = "numera-emoji-mapper-logs"
+database_id = "bb6300bc-bd90-4f91-b18c-f57d5b139ca1"
+migrations_dir = "migrations"
